@@ -1,0 +1,107 @@
+﻿@model TourismKorea.Models.Tour
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="tour-detail-page">
+    <!-- Hero Image -->
+    <div class="tour-hero" style="background-image: url('@Model.ImageUrl')">
+        <div class="container">
+            <div class="tour-hero-content">
+                <h1>@Model.Title</h1>
+                <p class="lead">@Model.Description</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container py-5">
+        <div class="row">
+            <!-- Main Content -->
+            <div class="col-lg-8">
+                <!-- Tour Highlights -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h4>Основные моменты тура</h4>
+                        <div class="highlights-grid">
+                            @foreach (var highlight in Model.Highlights)
+                            {
+                                <div class="highlight-item">
+                                    <i class="fas fa-check-circle text-success"></i>
+                                    <span>@highlight</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- What's Included -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h4>Что входит в тур</h4>
+                        <ul class="included-list">
+                            @foreach (var item in Model.Included)
+                            {
+                                <li>@item</li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Suitable For -->
+                @if (Model.SuitableFor.Any())
+                {
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h4>Идеально для</h4>
+                            <div class="suitable-tags">
+                                @foreach (var tag in Model.SuitableFor)
+                                {
+                                    <span class="suitable-tag">@tag</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <!-- Recommendation -->
+                @if (!string.IsNullOrEmpty(Model.Recommendation))
+                {
+                    <div class="alert alert-info">
+                        <strong>Рекомендация:</strong> @Model.Recommendation
+                    </div>
+                }
+            </div>
+
+            <!-- Booking Sidebar -->
+            <div class="col-lg-4">
+                <div class="booking-sidebar card sticky-top">
+                    <div class="card-body">
+                        <div class="tour-info-summary">
+                            <div class="info-item">
+                                <strong>Длительность</strong>
+                                <span>@Model.Duration @Model.DurationType</span>
+                            </div>
+                            <div class="info-item">
+                                <strong>Группа</strong>
+                                <span>До @Model.MaxGroupSize человек</span>
+                            </div>
+                            <div class="info-item">
+                                <strong>Стоимость</strong>
+                                <span class="price">$@Model.Price за человека</span>
+                            </div>
+                        </div>
+
+                        <div class="booking-actions mt-4">
+                            <a asp-action="ClientDatabase" class="btn btn-outline-primary w-100 mb-2">
+                                <i class="fas fa-user-plus"></i> Добавить клиента
+                            </a>
+                            <a asp-action="Booking" asp-route-tourId="@Model.Id" class="btn btn-primary w-100">
+                                <i class="fas fa-calendar-check"></i> Забронировать
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,226 @@
+﻿@model List<TourismKorea.Models.Tour>
+@{
+    ViewData["Title"] = "Все туры по Южной Корее";
+    var categories = ViewBag.Categories as string[] ?? new string[0];
+    var currentCategory = ViewBag.Category as string;
+}
+
+<section class="tours-page py-5">
+    <div class="container">
+        <h1 class="section-title">Все туры по Южной Корее</h1>
+
+        <!-- Category Filter -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="category-filter">
+                    <a asp-action="Tours" class="btn @(string.IsNullOrEmpty(currentCategory) ? "btn-primary" : "btn-outline")">
+                        Все туры
+                    </a>
+                    @foreach (var category in categories)
+                    {
+                        <a asp-action="Tours" asp-route-category="@category"
+                           class="btn @(currentCategory == category ? "btn-primary" : "btn-outline")">
+                            @category
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Tours Grid -->
+        <div class="row">
+            @foreach (var tour in Model)
+            {
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="tour-card">
+                        <div class="tour-image">
+                            <img src="@tour.ImageUrl" alt="@tour.Title">
+                            <div class="tour-badge">@tour.Category</div>
+                            @if (tour.IsPopular)
+                            {
+                                <div class="popular-badge">Популярный</div>
+                            }
+                        </div>
+                        <div class="tour-content">
+                            <h3>@tour.Title</h3>
+                            <p>@tour.Description</p>
+                            <div class="tour-meta">
+                                <span><i class="fas fa-map-marker-alt"></i> @tour.Location</span>
+                                <span><i class="fas fa-clock"></i> @tour.Duration @tour.DurationType</span>
+                                <span><i class="fas fa-star"></i> @tour.Rating</span>
+                            </div>
+                            <div class="tour-price">
+                                <strong>$@tour.Price</strong>
+                                <div class="tour-actions">
+                                    <button class="btn btn-outline view-details"
+                                            data-tour-id="@tour.Id"
+                                            data-tour-title="@tour.Title"
+                                            data-tour-image="@tour.ImageUrl"
+                                            data-tour-duration="@tour.Duration @tour.DurationType"
+                                            data-tour-location="@tour.Location"
+                                            data-tour-description="@tour.Description"
+                                            data-tour-price="@tour.Price"
+                                            data-tour-rating="@tour.Rating">
+                                        Подробнее
+                                    </button>
+                                    <a asp-action="Booking" asp-route-tourId="@tour.Id" class="btn btn-primary">
+                                        Забронировать
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5">
+                <h3>Туры в выбранной категории не найдены</h3>
+                <p>Попробуйте выбрать другую категорию или <a asp-action="Tours">посмотреть все туры</a></p>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- Tour Detail Modal -->
+<div class="modal fade" id="tourDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="tourModalTitle">Детали тура</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="tourDetailContent">
+                <!-- Content loaded via JavaScript -->
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.view-details').forEach(button => {
+            button.addEventListener('click', function() {
+                const tourId = this.getAttribute('data-tour-id');
+                const tourTitle = this.getAttribute('data-tour-title');
+                const tourImage = this.getAttribute('data-tour-image');
+                const tourDuration = this.getAttribute('data-tour-duration');
+                const tourLocation = this.getAttribute('data-tour-location');
+                const tourDescription = this.getAttribute('data-tour-description');
+                const tourPrice = this.getAttribute('data-tour-price');
+                const tourRating = this.getAttribute('data-tour-rating');
+
+                // Get the actual tour data from model
+                const tour = @Html.Raw(Json.Serialize(Model));
+
+                // Find the specific tour
+                const currentTour = tour.find(t => t.id == tourId);
+
+                // Get included services or use default
+                let includedServices = 'Гид, транспорт, питание';
+                if (currentTour.included && currentTour.included.length > 0) {
+                    includedServices = currentTour.included.join(', ');
+                }
+
+                // Build modal content with actual tour data
+                const tourContent = `
+                    <div class="tour-modal-content">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <img src="${tourImage}" class="img-fluid rounded" alt="${tourTitle}" style="width: 100%; height: 300px; object-fit: cover;">
+                            </div>
+                            <div class="col-md-6">
+                                <h4>${tourTitle}</h4>
+                                <p>${tourDescription}</p>
+                                <div class="tour-info">
+                                    <p><strong>Включено:</strong> ${includedServices}</p>
+                                    <p><strong>Длительность:</strong> ${tourDuration}</p>
+                                    <p><strong>Местоположение:</strong> ${tourLocation}</p>
+                                    <p><strong>Цена:</strong> $${tourPrice}</p>
+                                    <p><strong>Рейтинг:</strong> ${tourRating}/5.0</p>
+                                    <p><strong>Категория:</strong> ${currentTour.category}</p>
+                                    ${currentTour.maxGroupSize ? `<p><strong>Размер группы:</strong> до ${currentTour.maxGroupSize} человек</p>` : ''}
+                                </div>
+                                <div class="modal-actions mt-3">
+                                    <a href="/Home/ClientDatabase" class="btn btn-outline-primary me-2">
+                                        <i class="fas fa-user-plus"></i> Добавить клиента
+                                    </a>
+                                    <a href="/Home/Booking?tourId=${tourId}" class="btn btn-primary">
+                                        <i class="fas fa-calendar-check"></i> Забронировать
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        ${currentTour.highlights && currentTour.highlights.length > 0 ? `
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <h5>Основные моменты:</h5>
+                                <div class="highlights-grid">
+                                    ${currentTour.highlights.map(highlight =>
+                                        `<span class="highlight-badge">${highlight}</span>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                        </div>
+                        ` : ''}
+                    </div>
+                `;
+
+                document.getElementById('tourModalTitle').textContent = tourTitle;
+                document.getElementById('tourDetailContent').innerHTML = tourContent;
+                new bootstrap.Modal(document.getElementById('tourDetailModal')).show();
+            });
+        });
+    </script>
+}
+
+<style>
+    .tour-modal-content {
+        padding: 10px;
+    }
+
+        .tour-modal-content img {
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+    .tour-info {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 6px;
+        margin: 15px 0;
+    }
+
+        .tour-info p {
+            margin-bottom: 8px;
+        }
+
+    .modal-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+        .modal-actions .btn {
+            flex: 1;
+            min-width: 160px;
+        }
+
+    .highlights-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .highlight-badge {
+        background: #e3f2fd;
+        color: #1976d2;
+        padding: 6px 12px;
+        border-radius: 16px;
+        font-size: 14px;
+        border: 1px solid #bbdefb;
+    }
+</style>

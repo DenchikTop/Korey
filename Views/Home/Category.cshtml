@@ -1,0 +1,33 @@
+﻿@model List<TourismKorea.Models.TourismSpot>
+@{
+    ViewData["Title"] = $"Места - {ViewBag.Category}";
+}
+
+<h1>@ViewBag.Category места</h1>
+
+@if (Model.Any())
+{
+    <div class="row mt-4">
+        @foreach (var spot in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <img src="@spot.ImageUrl" class="card-img-top" alt="@spot.Name">
+                    <div class="card-body">
+                        <h5 class="card-title">@spot.Name</h5>
+                        <p class="card-text">@spot.Description</p>
+                        <a href="@Url.Action("SpotDetail", new { id = spot.Id })" class="btn btn-primary">Подробнее</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="alert alert-info mt-4">
+        <p>В этой категории пока нет мест.</p>
+    </div>
+}
+
+<a href="@Url.Action("Index")" class="btn btn-secondary">Назад к главной</a>

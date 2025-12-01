@@ -1,0 +1,124 @@
+﻿@model TourismKorea.Models.Booking
+@{
+    ViewData["Title"] = "Забронировать тур";
+    var tour = ViewBag.Tour as TourismKorea.Models.Tour;
+}
+
+<div class="booking-page">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="mb-0">Забронировать тур</h2>
+                    </div>
+                    <div class="card-body">
+                        <!-- Tour Summary -->
+                        <div class="tour-summary mb-4 p-3 bg-light rounded">
+                            <h4>@tour.Title</h4>
+                            <p class="text-muted mb-2">@tour.Description</p>
+                            <p class="mb-0"><strong>Длительность:</strong> @tour.Duration @tour.DurationType</p>
+                            <h4 class="text-primary mt-2">$@tour.Price на человека</h4>
+                        </div>
+
+                        <form asp-action="Booking" method="post">
+                            <input type="hidden" asp-for="TourId" />
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="CustomerName" class="form-label">Полное имя *</label>
+                                        <input asp-for="CustomerName" class="form-control" required>
+                                        <span asp-validation-for="CustomerName" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Email" class="form-label">Email *</label>
+                                        <input asp-for="Email" type="email" class="form-control" required>
+                                        <span asp-validation-for="Email" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Phone" class="form-label">Телефон *</label>
+                                        <input asp-for="Phone" class="form-control" required>
+                                        <span asp-validation-for="Phone" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Country" class="form-label">Страна *</label>
+                                        <input asp-for="Country" class="form-control" required>
+                                        <span asp-validation-for="Country" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="TourDate" class="form-label">Дата тура *</label>
+                                        <input asp-for="TourDate" type="date" class="form-control" required
+                                               min="@DateTime.Now.ToString("yyyy-MM-dd")">
+                                        <span asp-validation-for="TourDate" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="NumberOfPeople" class="form-label">Участники *</label>
+                                        <select asp-for="NumberOfPeople" class="form-control" required>
+                                            <option value="">Выберите количество</option>
+                                            @for (int i = 1; i <= 10; i++)
+                                            {
+                                                <option value="@i">@i</option>
+                                            }
+                                        </select>
+                                        <span asp-validation-for="NumberOfPeople" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="SpecialRequests" class="form-label">Особые пожелания</label>
+                                <textarea asp-for="SpecialRequests" class="form-control" rows="4"
+                                          placeholder="Дополнительные пожелания, диетические ограничения и т.д."></textarea>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <!-- Price Summary -->
+                            <div class="price-summary mb-4">
+                                <h4>Итоговая цена:</h4>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span>$@tour.Price × <span id="peopleCount">1</span> человек</span>
+                                    <h3 id="totalPrice" class="text-primary">$@tour.Price</h3>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <button type="submit" class="btn btn-primary btn-lg w-100">Подтвердить бронирование</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('NumberOfPeople').addEventListener('change', function() {
+            const peopleCount = parseInt(this.value) || 1;
+            const pricePerPerson = @tour.Price;
+            const totalPrice = peopleCount * pricePerPerson;
+
+            document.getElementById('peopleCount').textContent = peopleCount;
+            document.getElementById('totalPrice').textContent = '$' + totalPrice;
+        });
+    </script>
+}

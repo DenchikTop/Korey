@@ -1,0 +1,107 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using TourismKorea.Models;
+using TourismKorea.Services;
+using System.Diagnostics;
+using System.Text;
+
+namespace TourismKorea.Controllers
+{
+    public class HomeController : Controller
+    {
+        private readonly ITourService _tourService;
+        private readonly ILogger<HomeController>
+    _logger;
+
+    public HomeController(ITourService tourService, ILogger<HomeController>
+        logger)
+        {
+        _tourService = tourService;
+        _logger = logger;
+        }
+
+        // ГЛАВНАЯ СТРАНИЦА - ПОКАЗЫВАЕТ ТУРЫ
+        public IActionResult Index()
+        {
+        var popularTours = _tourService.GetPopularTours();
+        var allTours = _tourService.GetAllTours();
+
+        ViewBag.PopularTours = popularTours;
+        ViewBag.AllTours = allTours;
+
+        return View(); // Это вызовет Views/Home/Index.cshtml
+        }
+
+        // ОТДЕЛЬНАЯ СТРАНИЦА ДЛЯ КЛИЕНТОВ
+        [Route("Clients")]
+        public IActionResult Clients(string searchTerm = "")
+        {
+        List<Client>
+            clients;
+
+            if (!string.IsNullOrEmpty(searchTerm))
+            {
+            clients = _tourService.SearchClients(searchTerm);
+            ViewBag.SearchTerm = searchTerm;
+            }
+            else
+            {
+            clients = _tourService.GetAllClients();
+            }
+
+            var stats = _tourService.GetStatistics();
+            ViewBag.Statistics = stats;
+
+            return View("ClientsIndex", clients); // Это вызовет Views/Home/ClientsIndex.cshtml
+            }
+
+            // Детали тура
+            public IActionResult TourDetails(int id)
+            {
+            var tour = _tourService.GetTourById(id);
+            if (tour == null)
+            return NotFound();
+
+            return View(tour);
+            }
+
+            // Бронирование тура
+            public IActionResult BookTour(int id)
+            {
+            var tour = _tourService.GetTourById(id);
+            if (tour == null)
+            return NotFound();
+
+            var booking = new Booking
+            {
+            TourId = tour.Id,
+            TourTitle = tour.Title,
+            TourPrice = tour.Price
+            };
+
+            return View(booking);
+            }
+
+            [HttpPost]
+            public IActionResult BookTour(Booking booking)
+            {
+            if (ModelState.IsValid)
+            {
+            _tourService.AddBooking(booking);
+            TempData["SuccessMessage"] = $"Тур '{booking.TourTitle}' успешно забронирован!";
+            return RedirectToAction("Index");
+            }
+
+            return View(booking);
+            }
+
+            // Все методы для работы с клиентами остаются как есть
+            // ClientDetails, AddClient, UpdateStatus, DeleteClient, UpdateNotes и т.д.
+            // Просто убедитесь, что они используют правильные представления
+
+            [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+            public IActionResult Error()
+            {
+            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            }
+            }
+            }

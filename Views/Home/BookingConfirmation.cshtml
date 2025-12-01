@@ -1,0 +1,40 @@
+﻿@{
+    ViewData["Title"] = "Бронирование подтверждено";
+    var tour = ViewBag.Tour as TourismKorea.Models.Tour;
+}
+
+<section class="confirmation-page py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 text-center">
+                <div class="confirmation-icon mb-4">
+                    <i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>
+                </div>
+
+                <h1 class="mb-4">Бронирование подтверждено!</h1>
+
+                <div class="confirmation-message mb-4">
+                    <p class="lead">Спасибо за ваше бронирование! Мы свяжемся с вами в ближайшее время для подтверждения деталей.</p>
+                </div>
+
+                @if (tour != null)
+                {
+                    <div class="confirmation-details card mb-4">
+                        <div class="card-body">
+                            <h5>Детали бронирования</h5>
+                            <p><strong>Тур:</strong> @tour.Title</p>
+                            <p><strong>Стоимость:</strong> $@tour.Price</p>
+                            <p><strong>Номер бронирования:</strong> #@(DateTime.Now.Ticks.ToString().Substring(10))</p>
+                            <p><strong>Дата создания:</strong> @DateTime.Now.ToString("dd.MM.yyyy HH:mm")</p>
+                        </div>
+                    </div>
+                }
+
+                <div class="confirmation-actions">
+                    <a asp-action="Index" class="btn btn-primary me-2">На главную</a>
+                    <a asp-action="Tours" class="btn btn-outline-primary">Посмотреть другие туры</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
